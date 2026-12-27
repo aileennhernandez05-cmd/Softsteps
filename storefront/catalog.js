@@ -58,3 +58,9 @@ COLLECTION.forEach(p=>{
   }
  }
 });
+
+// Flat pairs with the grips showing, for the styles in stock.
+CATALOG.forEach(p=>{
+ p.flat=p.img;
+ p.flatThumb=p.img.replace('products/','products/small/');
+});

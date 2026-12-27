@@ -6,9 +6,6 @@ function persist(key,val){if(!['prefs','bag','lastPaid'].includes(key)&&pref!=='
 let spanish=pref==='all'?recall('es',navigator.language.startsWith('es')):navigator.language.startsWith('es');
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden&&salesOpen&&(document.querySelector('[data-quick-buy]')||['cart','product','setPanel'].includes(opened)))checkStock();
- const film=$('#film');if(!film)return;
- if(document.hidden)film.pause();
- else if(film.dataset.visible&&film.currentSrc&&!film.dataset.paused&&!motion.matches&&!dialog.open)film.play().catch(()=>{});
 });
 const t=(en,es)=>spanish?es:en;
 const money=n=>'$'+(Number.isInteger(n)?n:n.toFixed(2)), icon=k=>`<svg aria-hidden="true" class="icon"><use href="#${k}"/></svg>`;
@@ -47,7 +44,6 @@ const bag=safeBag(recall('bag',{})),saved=new Set(pref==='all'?recall('saved',[]
 const featured=CATALOG.map(p=>p.id);
 
 const colors={'ruffle-cherry':'#790f29,#f7eee3','ruffle-peach':'#ffbfa4,#f8f2e8','ruffle-blue':'#acc9e4','ruffle-sky':'#a7c2d8,#f7eee5','ruffle-cocoa':'#593730,#f6c3c8','ballet-blush':'#facdd3','mocha-slouch':'#886355','ivory-slouch':'#f4eedf','blush-slouch':'#fad2dc','rose-crew':'#ce8e97','ivory-crew':'#f6efe5','cocoa-crew':'#52372b','logo-crew':'#f7c6cb'};
-const films={'ruffle-cherry':'tall','ballet-blush':'ballet','ruffle-sky':'winter','ruffle-cocoa':'cocoa'};
 const sizes=()=>[t('One size','Talla única')];
 function family(p){return p.name.split(' · ')[0]}
 function style(p){return ({Ruffle:t('Double Ruffle','Doble Volante'),'Bow Slouch':t('Bow Slouch','Slouch con Moño'),'Bow Crew':t('Bow Crew','Crew con Moño'),'Logo Crew':t('Logo Crew','Crew con Logo'),'Ballet Wrap':t('Ballet Wrap','Ballet Cruzado')})[family(p)]}
@@ -66,18 +62,19 @@ function swatches(p,mode='pick'){
 }
 const heart=p=>`<button data-love="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${t('Save','Guardar')} ${label(p)}">${icon('heart')}</button>`;
 function availableLink(){
- return `<a class="availableLink" href="${localizedPath(shopPath)}#available">${t('Shop Bow Slouch','Ver Bow Slouch')}</a>`
+ return `<a class="black" href="${localizedPath(shopPath)}">${t('Shop Bow Slouch','Ver Bow Slouch')}</a>`
 }
-function archiveGrid(){
- return `<section class="section pastPairs"><div class="heading"><h2>${t('More Styles','Más estilos')}</h2>${availableLink()}</div><div class="grid">${ARCHIVE.map(p=>card(p)).join('')}</div></section>`
+function archiveRow(){
+ return `<section class="shelf" id="past"><h2>${t('Sold Out','Agotados')}</h2><div class="row" tabindex="0">${ARCHIVE.map(card).join('')}</div></section>`
 }
-function card(p,clean=false){
- if(p.soldOut)return `<article class="card sold"><div class="frame"><a class="product-image" href="${pairPath(p)}" aria-label="${label(p)}">${photo(p)}</a><span class="unavailable">${t('Sold out','Agotado')}</span></div><div class="info"><a class="line" href="${pairPath(p)}"><strong>${style(p)}</strong></a><span class="tone">${tone(p)}</span>${availableLink()}</div></article>`
-
- return `<article class="card" data-display="${clean?'clean':'all'}">
- <div class="frame"><a class="product-image" href="${pairPath(p)}" aria-label="${label(p)}">${photo(p)}</a>
- ${heart(p)}<button class="quick" data-item="${p.id}" aria-label="${t('View pair','Ver par')} · ${label(p)}">${icon('plus')}</button></div>
- <div class="info">${clean?swatches(p,'shade'):''}<a class="line" href="${pairPath(p)}" aria-label="${label(p)}, $20"><strong>${style(p)}</strong><span>$20</span></a><span class="tone">${tone(p)}</span></div></article>`
+function trioCard(){
+ return `<article class="card"><div class="frame"><button class="product-image" data-bundle="b-trio" aria-label="${bundleName()}, $45">${trioArt('(max-width:760px) 34vw, 17vw')}</button></div><div class="info"><button class="line" data-bundle="b-trio"><strong>${t('The Trio','El trío')}</strong></button><span class="tone">${CATALOG.map(tone).join(', ')}</span><span class="cost">$45</span></div></article>`
+}
+function card(p){
+ const cost=p.soldOut?t('Sold out','Agotado'):'$20';
+ return `<article class="card${p.soldOut?' sold':''}">
+ <div class="frame"><a class="product-image" href="${pairPath(p)}" tabindex="-1" aria-hidden="true">${photo(p)}</a>${p.soldOut?'':`${heart(p)}<button class="quick" data-item="${p.id}" aria-label="${t('Quick add','Añadir')} · ${label(p)}">${icon('plus')}</button>`}</div>
+ <div class="info"><a class="line" href="${pairPath(p)}" aria-label="${label(p)}, ${cost}"><strong>${style(p)}</strong></a><span class="tone">${tone(p)}</span><span class="cost">${cost}</span></div></article>`
 }
 function fitAlt(p){
  if(!p.setting)return plainAlt(p);
@@ -100,10 +97,10 @@ function fitCandidates(src,thumb){
  return `${thumb} 480w, ${grid} 900w, ${src} 1817w`;
 }
 function photoSource(p,src,sizes){
- if(src===p.fit||src===p.plain){
+ if(src===p.fit||src===p.plain||src===p.flat){
   const [w,h]=fitSize;
   if(!sizes)return `width="${w}" height="${h}" src="${src}"`;
-  const thumb=src===p.fit?p.thumb:p.plainThumb;
+  const thumb=src===p.fit?p.thumb:src===p.flat?p.flatThumb:p.plainThumb;
   return `width="${w}" height="${h}" src="${src}" srcset="${fitCandidates(src,thumb)}" sizes="${sizes}"`;
  }
  if(src===p.img)return `width="1817" height="2272" src="${src}" srcset="${smallPhoto(p)} 620w, medium${pairPath(p)}.webp 1320w, ${src} 1817w" sizes="${sizes}"`;
@@ -112,62 +109,17 @@ function photoSource(p,src,sizes){
 function photo(p,sizes=cardSizes){
  return `<img loading="lazy" decoding="async" ${photoSource(p,p.fit||p.img,sizes)} alt="${p.fit?fitAlt(p):t(p.alt,p.altEs)}">`;
 }
-let editIndex=0;
-function editName(i){return t(['Neutrals','Blush','Ruffles','Studio Week'],['Neutros','Rosas','Volantes','Semana'])[i]}
-function editStrip(){
- const b=BUNDLES[editIndex],n=b.ids.length;
- return `<div class="pairRows row${n}">${b.ids.map((id,i)=>{
-  const p=BY_ID[id];
-  return `<button data-item="${id}" class="piece" style="--i:${i}">${photo(p,'(max-width:760px) 44vw, 32vw')}<strong>${style(p)}</strong><span>${tone(p)}</span></button>`
- }).join('')}</div>
- <div class="editSummary"><span>3 ${t('pairs','pares')} &nbsp;·&nbsp; <strong>$45</strong></span>
- <button class="black" data-bundle="${b.id}">${t('View Trio','Ver trío')}</button></div>`;
-}
-function setsPanel(){
- return `<section id="sets" class="setEdit section">
- <div class="heading"><h2>${t('The Bow Slouch Trio','Trío Bow Slouch')}</h2><a class="under" href="${shopPath}">${t('Mix Your Own','Arma el tuyo')}</a></div>
-
- <div id="chosenEdit" aria-live="polite">${editStrip()}</div></section>`
-}
-function switchEdit(i){
- if(i===editIndex)return;
- editIndex=i;$$('[data-edit]').forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
- $('#chosenEdit').innerHTML=editStrip();
-}
-function giftStory(key,title,sub,go,cta){
- const file=key==='gift'?'gifts-under-100':'stocking-stuffers';
- return `<article class="giftTile"><img loading="lazy" decoding="async" src="campaign/${file}.webp" srcset="small/${file}.webp 960w, campaign/${file}.webp 1817w" sizes="(max-width:760px) 100vw, 50vw" alt="${key==='gift'?t('Ivory, mocha and cocoa socks in a gift box','Calcetines marfil, moca y cacao en una caja de regalo'):t('Cherry and Ivory Double Ruffles tied with a satin bow','Calcetines de doble volante cereza y marfil con lazo de satén')}"><div><h2>${title}</h2><p>${sub}</p><button data-go="${go}" class="under">${cta}</button></div></article>`
-}
-function home(firstLook){
- return `${campaignHero(t,firstLook)}
- <section class="section" id="lineup"><div class="heading"><h2>${t('Pilates Grip Socks','Calcetines de Pilates')}</h2><a href="${shopPath}" class="under">${t('Shop All','Ver todo')}</a></div>
- <div class="grid">${featured.map(id=>card(BY_ID[id],true)).join('')}</div></section>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- ${setsPanel()}${archiveGrid()}${questionsPanel("home")}`
-}
 function bagDeal(n){
  const bundle=price(n),discounted=welcomeApplied&&n>0&&17*n<bundle;
  return {discounted,amt:discounted?17*n:bundle};
 }
 function header(){
- $('#promo').innerHTML=welcomeApplied?'<button data-act="bag">'+(count()>=3?t('Best price · 3 for $45','Mejor precio · 3 por $45'):t('15% off · Eligible first orders','15% en primeras compras elegibles'))+'</button>':`<button data-go="sets">${t('$20 a pair &nbsp; · &nbsp; Any 3 for $45','$20 el par &nbsp; · &nbsp; 3 por $45')}</button>`;
+ $('#promo').innerHTML=welcomeApplied?'<button data-act="bag">'+(count()>=3?t('Best price · 3 for $45','Mejor precio · 3 por $45'):t('15% off · Eligible first orders','15% en primeras compras elegibles'))+'</button>':`<button data-bundle="b-trio">${t('Any 3 for $45 + Free US Shipping','3 pares por $45 + envío gratis en EE. UU.')}</button>`;
  $('header').innerHTML=`<a href="/" data-go="home" class="brand" aria-label="${identity}">${word}</a>
- <nav class="navleft" aria-label="${t('Main navigation','Navegación')}"><a class="desk" href="${shopPath}">Bow Slouch</a><button class="desk" data-go="sets">${t('The Trio','El trío')}</button></nav>
+ <button class="desk lang" data-act="lang">${t('Español','English')}</button>
+ <nav class="navleft" aria-label="${t('Main navigation','Navegación')}"><a href="${shopPath}">${t('Shop All','Ver todo')}</a>${CATALOG.map(p=>`<a href="${pairPath(p)}">${tone(p)}</a>`).join('')}<button data-bundle="b-trio">${t('The Trio','El trío')}</button><a href="/grip-sock-guide">${t('Fit & Colors','Talla y colores')}</a></nav>
  <div class="searchLane"><button class="searchWide" aria-haspopup="dialog" data-act="search" aria-label="${t('Search','Buscar')}">${icon('search')}<span>${t('Search','Buscar')}</span></button></div>
- <div class="navright"><button class="desk lang" data-act="lang">${t('ES','EN')}</button><button data-act="saved" aria-label="${t('Favorites','Favoritos')}">${icon('heart')}${saved.size?'<span class="dot"></span>':''}</button>
+ <div class="navright"><button data-act="saved" aria-label="${t('Favorites','Favoritos')}">${icon('heart')}${saved.size?'<span class="dot"></span>':''}</button>
  <button data-act="bag" aria-label="${t('Shopping bag','Bolsa')} (${count()})">${icon('bag')}${count()?`<span class="bagcount">${count()}</span>`:''}</button>
  <button class="menuIcon" data-act="menu" aria-label="${t('Menu','Menú')}">${icon('menu')}</button></div>`;
  document.documentElement.lang=t('en','es');scrollState()
@@ -186,7 +138,7 @@ function infoLink(k,title){if(k==='privacy'||k==='terms')return `<a href="/${k}"
 function newsletter(compact=false){
  return `<form class="signup" data-signup="${compact?'welcome':'footer'}" action="/join" method="post">
  <label class="sr" for="${compact?'welcomeEmail':'footerEmail'}">${t('Email address','Correo electrónico')}</label>
- <div class="address"><span aria-hidden="true">✉</span><input type="email" required maxlength="254" autocomplete="email" id="${compact?'welcomeEmail':'footerEmail'}" placeholder="${t('Email address','Correo electrónico')}"><button type="submit" aria-label="${t('Sign up for SOFFTE emails','Suscribirme a los correos de SOFFTE')}">→</button></div>
+ <div class="address"><input type="email" required maxlength="254" autocomplete="email" id="${compact?'welcomeEmail':'footerEmail'}" placeholder="${t('Email address','Correo electrónico')}"><button type="submit" aria-label="${t('Sign up for SOFFTE emails','Suscribirme a los correos de SOFFTE')}">→</button></div>
  <small>${SOFFTE_CONSENT[spanish?'es':'en'].email} <a href="/privacy" target="_blank">${t('Privacy','Privacidad')}</a></small>
  <a class="subscribeText" href="${localizedPath('/join')}">${t('Prefer text updates?','¿Prefieres mensajes de texto?')}</a><span class="signupStatus" role="status"></span>
  </form>`
@@ -196,7 +148,7 @@ function footer(){
  const moreLinks=`<a href="${localizedPath('/join')}">${t('Email & Text Updates','Novedades por correo y SMS')}</a><a href="/about">${t('About','Acerca de')} ${identity}</a><a href="${shopPath}">${t('All Pilates Socks','Todos los calcetines')}</a><button data-act="join">${t('Welcome Offer','Oferta de bienvenida')}</button><button data-act="lang">${t('Español','English')}</button>`;
  $('footer').innerHTML=`<div class="manifesto"><h2>${t(identity+' makes Pilates socks that hold steady on the reformer and feel soft all the way home.',identity+' crea calcetines de Pilates con agarre en el reformer y suavidad hasta llegar a casa.')}</h2></div>
  <div class="resources">
- <section class="letter"><h2>${t('First to Know','Entérate primero')}</h2><p>${t('Join for new colors, limited sets and 15% off your first order at launch.','Recibe novedades y un 15% en tu primera compra en el lanzamiento.')}</p>${newsletter()}</section>
+ <section class="letter"><h2>${t('Stay in the Know','Entérate primero')}</h2><p>${salesOpen?t('New colors, limited sets and 15% off your first order.','Nuevos tonos, sets limitados y 15% en tu primera compra.'):t('New colors, limited sets and 15% off your first order at launch.','Novedades y un 15% en tu primera compra en el lanzamiento.')}</p>${newsletter()}</section>
  <details class="footGroup"><summary>${t('Help','Ayuda')}</summary><div>${helpLinks}</div></details>
  <details class="footGroup"><summary>${t('More','Más')}</summary><div>${moreLinks}</div></details></div>
  <div class="socialRail"><button data-act="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2"/></svg>${t('Share','Compartir')}</button>
@@ -233,11 +185,11 @@ function signupNote(){
 function welcome(){
  $('#invite')?.remove();offered=true;
  const message=signupNote()+' '+(salesOpen?t('First-order eligibility is confirmed at checkout.','Confirmamos la oferta al pagar.'):t('Your 15% offer starts at launch.','Tu 15% de descuento estará disponible al abrir la tienda.'));
- openPanel(identity,`<div class="offerArt"><img src="fit/studio-v2/bow-slouch-blush.webp" alt=""></div>
- <div class="offerCopy"><h2>${welcomeApplied?t('Thank you.','Gracias.'):t('15% Off Your First Order','15% en tu primera compra')}</h2>
- <p>${welcomeApplied?message:salesOpen?t('Join for new shades and early access to limited sets.','Recibe nuevos tonos y acceso anticipado.'):t('Join for early access to new shades and sets. Your offer starts at launch.','Descubre nuevos tonos y sets antes que nadie. Oferta válida desde el lanzamiento.')}</p>
- ${welcomeApplied?`<a class="under" href="${localizedPath('/grip-sock-guide')}">${t('Find your pair','Encuentra tu par')}</a>`:newsletter(true)}
- <button class="pass" data-act="close">${welcomeApplied?t('Continue','Continuar'):t('No thanks','No, gracias')}</button></div>`,'welcome');
+ openPanel(identity,`<div class="offerArt"><img src="fit/studio-v2/bow-slouch-blush.webp" srcset="${fitCandidates(CATALOG[0].fit,CATALOG[0].thumb)}" sizes="(max-width:760px) 100vw, 420px" alt=""></div>
+ <div class="offerCopy"><h3>${welcomeApplied?t('You’re In','Ya estás dentro'):t('15% Off Your First Order','15% en tu primera compra')}</h3>
+ <p>${welcomeApplied?message:salesOpen?t('Plus first access to new shades and limited sets.','Y acceso anticipado a nuevos tonos y sets.'):t('Join for early access to new shades and sets. Your offer starts at launch.','Descubre nuevos tonos y sets antes que nadie. Oferta válida desde el lanzamiento.')}</p>
+ ${welcomeApplied?`<a class="black" href="${localizedPath(shopPath)}">${t('Shop Now','Comprar')}</a>`:newsletter(true)}
+ <button class="pass" data-act="close">${welcomeApplied?t('Close','Cerrar'):t('No Thanks','No, gracias')}</button></div>`,'welcome');
 }
 document.addEventListener('submit',async e=>{
  const f=e.target;if(!f.matches('[data-signup]'))return;
@@ -314,50 +266,52 @@ async function social(native){
 
 function filtered(){return CATALOG.filter(p=>(!filters.type||p.cat===filters.type)&&(!filters.color||p.colors.includes(filters.color)))}
 function shop(){
- return `<section class="section listing" id="available"><div class="heading"><h1>Bow Slouch</h1><span>${t('One size · $20 each · 3 for $45','Talla única · $20 · 3 por $45')}</span></div><div class="grid">${CATALOG.map(p=>card(p)).join('')}</div></section>${archiveGrid()}${questionsPanel('shop')}`
-
-
-
-
-
+ return `<section class="listing" id="available"><div class="intro"><h1>Bow Slouch</h1><p>${t('The gathered cuff, in three colors.','El puño fruncido, en tres colores.')}</p></div>
+ ${crumbs('Bow Slouch')}
+ <div class="toolbar"><span>${t('One size','Talla única')}</span><button data-bundle="b-trio">${t('Any 3 for $45','3 por $45')}</button></div>
+ <div class="grid">${CATALOG.map(card).join('')}${trioCard()}</div></section>${archiveRow()}${questionsPanel('shop')}`
 }
 function render(){
- $('#film')?.pause();document.body.classList.toggle('catalog',page==='shop');main.innerHTML=pageContent(page);header();footer();choreograph();window.loadPairReviews?.();
+ document.body.classList.toggle('catalog',page==='shop');main.innerHTML=pageContent(page);header();footer();window.loadPairReviews?.();
  if(salesOpen&&$('[data-quick-buy]')){applyStock();checkStock()}
 }
 function go(place,historyChange=true){
  closePanel(false);
- const target=place==='shop'?'shop':'home';
+ const target=place==='shop'||place==='past'?'shop':'home';
  if(target!==route){
-  const path=localizedPath(target==='shop'?shopPath:'/')+(target==='shop'?(filters.type?'#'+filters.type:''):place==='home'?'':'#'+place);
+  const path=localizedPath(target==='shop'?shopPath:'/')+(target==='shop'?(place==='past'?'#past':filters.type?'#'+filters.type:''):place==='home'?'':'#'+place);
   return historyChange?location.assign(path):location.replace(path);
  }
  if(historyChange&&location.hash!=='#'+place){
   const url=new URL(location.href);url.searchParams.delete('pair');url.searchParams.delete('offer');url.hash=place==='home'||place==='shop'?'':place;history.pushState({},'',url);
  }
- const el=['sets','gifts','campaign','lineup'].includes(place)?document.getElementById(place):null;
+ const el=['sets','lineup','past'].includes(place)?document.getElementById(place):null;
  if(el) el.scrollIntoView({behavior:motion.matches||!historyChange?'instant':'smooth'});else window.scrollTo({top:0,behavior:'instant'});
  scrollState()
 }
 const empty=(msg,cmd='shop')=>`<div class="empty"><p>${msg}</p><button class="black" ${cmd==='shop'?'data-go="shop"':'data-act="clear"'}>${cmd==='shop'?t('Shop All','Ver todo'):t('Clear filters','Borrar filtros')}</button></div>`;
+let leaving=0;
 function openPanel(title,body,kind='',bottom=''){
  if(!dialog.open)lastFocus=document.activeElement;
- opened=kind;dialog.className=kind;
- const heading=kind==='search'?`<h2 id="dtitle" class="sr">${title}</h2>`:`<div class="dhead"><h2 id="dtitle">${title}</h2><button aria-label="${t('Close','Cerrar')}" data-act="close">${icon('close')}</button></div>`;
+ const swap=dialog.open&&opened!==kind;
+ leaving=0;opened=kind;dialog.className=kind;
+ const heading=kind==='search'?`<h2 id="dtitle" class="sr">${title}</h2>`:`<div class="dhead"><h2 id="dtitle" tabindex="-1" autofocus>${title}</h2><button aria-label="${t('Close','Cerrar')}" data-act="close">${icon('close')}</button></div>`;
  dialog.innerHTML=`${heading}<div class="dbody">${body}</div>${bottom?`<div class="dfoot">${bottom}</div>`:''}`;
- if(!dialog.open){$('#film')?.pause();dialog.showModal();document.documentElement.classList.add('locked')}
+ if(!dialog.open){dialog.showModal();document.documentElement.classList.add('locked')}
+ if(swap)$('#dtitle').focus({preventScroll:true});
  $('.dbody').scrollTop=0;
  if(salesOpen&&['cart','product','setPanel'].includes(kind)){applyStock();checkStock()}
 }
 function closePanel(focus=true){
  if(!dialog.open)return;
+ leaving=0;dialog.classList.remove('leaving');
  if(opened==='preference'&&!pref){pref='essential';persist('prefs',pref);scheduleOffer()}
  if(opened==='welcome'){persist('dismissed',Date.now());try{sessionStorage.setItem('soffte.offer.closed','1')}catch{}}
  if(!pref)setTimeout(cookieNotice,1100);
- dialog.close();const film=$('#film');if(film?.dataset.visible&&!film.dataset.paused&&film.currentSrc&&!motion.matches)film.play().catch(()=>{});document.documentElement.classList.remove('locked');opened='';dialog.innerHTML='';if(focus&&lastFocus?.isConnected)lastFocus.focus({preventScroll:true})
+ dialog.close();document.documentElement.classList.remove('locked');opened='';dialog.innerHTML='';if(focus&&lastFocus?.isConnected)lastFocus.focus({preventScroll:true})
 }
 function sizing(){
- return `<div class="subline"><strong>${t('One size','Talla única')}</strong><span id="sizeMsg" role="status"></span></div>`
+ return `<div class="subline"><span class="pill">${t('One Size','Talla única')}</span><span id="sizeMsg" role="status"></span></div>`
 }
 // Each surface owns its own pending choice. An older decode cannot win after a
 // second tap, closing the drawer, navigating back or changing the filter.
@@ -370,6 +324,17 @@ function sourcePhotos(p){
  const photos=p.details.map((file,i)=>`<button data-original-photo type="button"><img loading="lazy" decoding="async" width="600" height="750" data-master="fit/details/${file}.webp" src="fit/details/small/${file}.webp" alt="${label(p)} · ${names[i]}"></button>`);
  return `<details class="sources stills"><summary>${t('Details &amp; packaging','Detalles y empaque')}</summary><div>${photos.join('')}</div></details>`+real;
 }
+function showTab(tab){
+ const box=tab.closest('.tabs');
+ box.querySelectorAll('[data-tab]').forEach(b=>{const on=b===tab;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1});
+ box.querySelectorAll('[role=tabpanel]').forEach(p=>{p.hidden=p.id!=='tab-'+tab.dataset.tab});
+}
+document.addEventListener('keydown',e=>{
+ const tab=e.target.closest?.('[data-tab]');
+ if(!tab||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ const all=[...tab.parentElement.children],next=all[(all.indexOf(tab)+all.length+(e.key==='ArrowLeft'?-1:1))%all.length];
+ e.preventDefault();showTab(next);next.focus();
+});
 function viewIndex(rail){
  return Math.max(0,Math.min(rail.children.length-1,Math.round(rail.scrollLeft/Math.max(1,rail.clientWidth))));
 }
@@ -379,8 +344,8 @@ function shadeTargets(root,mode){
 }
 function previewImage(pair,slot){
  const angle=Number(slot.dataset.angle||0);
- const full=[pair.fit,pair.plain][angle];
- const thumb=[pair.thumb,pair.plainThumb][angle];
+ const full=[pair.fit,pair.plain,pair.flat][angle];
+ const thumb=[pair.thumb,pair.plainThumb,pair.flatThumb][angle];
  const image=new Image();
  image.draggable=false;
  [image.width,image.height]=fitSize;
@@ -453,6 +418,8 @@ function replaceProductInfo(p,back){
  }
  nextDetails.querySelector('.tones').replaceWith(nav);
  nextDetails.querySelectorAll('details').forEach(d=>d.open=open.has(d.querySelector('summary').textContent));
+ const tab=details.querySelector('[data-tab][aria-selected=true]')?.dataset.tab;
+ if(tab)showTab(nextDetails.querySelector(`[data-tab="${tab}"]`));
  if(size)nextDetails.querySelector(`[data-inline-size="${size}"]`).setAttribute('aria-pressed','true');
  details.replaceWith(nextDetails);
  for(const sel of ['.trail','.feedback','.related'])main.querySelector(sel).replaceWith(next.querySelector(sel));
@@ -561,7 +528,8 @@ async function changeTone(control,p,mode,back=false){
 function pairAngles(p){
  return [
   {src:p.fit,alt:fitAlt(p)},
-  {src:p.plain,alt:plainAlt(p)}
+  {src:p.plain,alt:plainAlt(p)},
+  ...(p.flat?[{src:p.flat,alt:t(`${label(p)} grip socks laid flat, showing the bow grips`,`Calcetines ${label(p)} en plano, con los agarres de moño`)}]:[])
  ];
 }
 function slideLabel(info,n,count){
@@ -580,7 +548,7 @@ function pairGallery(p,compact=false){
  const gallery=`<div data-viewing="${p.id}" class="pairGallery${compact?' compactPair':''}" role="group" aria-label="${name}">
  <div class="photoRail">${rail.map((p,i)=>photo(p,i,i+offset)).join('')}</div>
  ${split?'':`<span class="enlargeMark" aria-hidden="true">${icon('plus')}</span>`}
- ${rail.length>1?`<div class="photoDots">${rail.map((_,i)=>`<button type="button" data-view="${i}" aria-label="${counter(i+offset)}" aria-pressed="${i===0}"></button>`).join('')}</div>`:''}
+ ${rail.length>1?`${compact?'':`<button type="button" class="step back" data-step="-1" aria-label="${t('Previous photo','Foto anterior')}">${icon('arrow')}</button><button type="button" class="step" data-step="1" aria-label="${t('Next photo','Foto siguiente')}">${icon('arrow')}</button>`}<div class="photoDots">${rail.map((_,i)=>`<button type="button" data-view="${i}" aria-label="${counter(i+offset)}" aria-pressed="${i===0}"></button>`).join('')}</div>`:''}
  </div>`;
  return split?`<div class="splitPreview">${photo(photos[0],0,0)}${gallery}</div>`:gallery;
 }
@@ -615,14 +583,14 @@ function details(p){
  selected='OS';
  const gallery=pairGallery(p,true);
  const more=route===p.id?'':detailLink(p);
- openPanel(t('Pilates Grip Socks','Calcetines de Pilates'),gallery+`<div class="details"><div class="line"><h3>${style(p)}</h3>${heart(p)}</div><div class="line" aria-live="polite"><span>${tone(p)}</span><strong>$20</strong></div>${swatches(p)}${sizing()}<p>${t(p.desc,p.descEs)}</p>${more}</div>`,'product',`<button class="black" data-add="${p.id}">${t('Add to Bag','Añadir a la bolsa')} &nbsp;·&nbsp; $20</button><small>${t('Any 3 pairs for $45','3 pares por $45')}</small>`)
+ openPanel(t('Quick Shop','Compra rápida'),gallery+`<div class="details"><div class="line"><h3>${style(p)}</h3>${heart(p)}</div><strong class="cost">$20</strong><div class="line pickTone" aria-live="polite">${t('Color','Color')} <span>${tone(p)}</span></div>${swatches(p)}${sizing()}<p>${t(p.desc,p.descEs)}</p>${more}</div>`,'product',`<button class="black" data-add="${p.id}">${t('Add to Bag','Añadir a la bolsa')}</button>`)
 }
 function lineItem(p,sub='',right=''){
  return `<div class="bagline"><button data-item="${p.id}"><img src="${p.thumb||smallPhoto(p)}" alt="${label(p)}"></button><div><button data-item="${p.id}"><strong>${style(p)}</strong></button><span>${tone(p)}</span>${sub}</div>${right}</div>`
 }
 function bundle(b){
  selected='OS';
- openPanel(bundleName(b),`<div class="details"><p>${b.ids.length} ${t('pairs','pares')} &nbsp;·&nbsp; $${b.price}</p>${sizing()}${b.ids.map(id=>lineItem(BY_ID[id])).join('')}</div>`,'setPanel',`<button class="black" data-addset="${b.id}">${t('Add Set','Añadir paquete')} &nbsp;·&nbsp; $${b.price}</button>`)
+ openPanel(t('The Trio','El trío'),`<div class="details"><p class="lede">${t('One of each color.','Uno de cada color.')} <strong>$${b.price}</strong> <s>$60</s></p>${b.ids.map(id=>lineItem(BY_ID[id],`<span>${t('One size','Talla única')}</span>`)).join('')}<span id="sizeMsg" role="status"></span><a class="under" href="${localizedPath(shopPath)}">${t('Mix your own','Arma el tuyo')}</a></div>`,'setPanel',`<button class="black" data-addset="${b.id}">${t('Add to Bag','Añadir a la bolsa')} · $${b.price}</button>`)
 }
 let thirdColor='';
 function canAddThird(id){
@@ -654,6 +622,10 @@ function shippingMeter(amt){
  const remaining=Math.max(0,45-amt),message=remaining?t(`${money(remaining)} to free standard shipping`,`Faltan ${money(remaining)} para el envío gratis`):t('Free standard shipping unlocked','Envío estándar gratis');
  return `<div class="shipping" role="status"><div><span>${message}</span><strong>${remaining?'':'✓'}</strong></div><div class="shipTrack" role="progressbar" aria-label="${t('Free US shipping at $45','Envío gratis en EE. UU. a partir de $45')}" aria-valuemin="0" aria-valuemax="45" aria-valuenow="${Math.min(45,amt)}"><i></i></div>${remaining?`<small>${t('US standard · $8 below $45 after discounts','EE. UU. · $8 por debajo de $45 tras descuentos')}</small>`:''}</div>`
 }
+function suggestions(){
+ const pairs=CATALOG.filter(p=>!bag[p.id+':OS']);
+ return `<section class="suggest"><h3>${t('You May Also Like','También te puede gustar')}</h3><div>${pairs.map(p=>`<button data-item="${p.id}"><span class="miniImg">${photo(p,'160px')}<i aria-hidden="true">${icon('plus')}</i></span><strong>${style(p)}</strong><span>${tone(p)}</span><span>$20</span></button>`).join('')}</div></section>`
+}
 function updateBag(){
  const from=document.querySelector('.shipTrack i')?.getBoundingClientRect().width||0;
 
@@ -664,7 +636,7 @@ function updateBag(){
   return lineItem(p,`<span>${t('One size','Talla única')}</span>
   <div class="qty"><button aria-label="${t('Remove one','Quitar uno')} ${label(p)}" data-dec="${key}">${icon('minus')}</button>${v}<button aria-label="${t('Add one','Agregar uno')} ${label(p)}" data-inc="${key}">${icon('plus')}</button></div>`,`<div class="line-end"><span>$${v*20}</span><button class="under" data-remove="${key}">${t('Remove','Quitar')}</button></div>`)
  }).join('');
- openPanel(t('Your Bag','Tu bolsa')+' ('+n+')',purchaseCard()+(n?`${shippingMeter(amt)}${n===2?trioOffer(amt):''}<div class="details">${items}</div>${salesOpen?recoveryForm():""}`:empty(t('Your bag is empty.','Tu bolsa está vacía.'))),'cart',n?`${savings?`<div class="line savings"><span>${discounted?t('Welcome · 15% pending','Bienvenida · 15% pendiente'):welcomeApplied?t('Best price · 3 for $45','Mejor precio · 3 por $45'):t('Bundle savings','Ahorro')}</span><b>−${money(savings)}</b></div>`:''}<div class="line subtotal"><strong>${discounted?t('Estimated subtotal','Subtotal estimado'):t('Subtotal','Subtotal')}</strong><strong>${money(amt)}</strong></div>${payControl()}`:'');
+ openPanel(t('My Bag','Mi bolsa')+(n?' ('+n+')':''),purchaseCard()+(n?`${shippingMeter(amt)}<div class="details">${items}</div>${n===2?trioOffer(amt):n===1?suggestions():''}${salesOpen?recoveryForm():""}`:`<div class="empty"><h3>${t('Nothing here yet','Aún no hay nada')}</h3><p>${t('Your bag is empty.','Tu bolsa está vacía.')}</p><button class="line-button" data-go="shop">${t('Shop Bow Slouch','Ver Bow Slouch')}</button></div>${suggestions()}`),'cart',n?`${savings?`<div class="line savings"><span>${discounted?t('Welcome · 15% pending','Bienvenida · 15% pendiente'):welcomeApplied?t('Best price · 3 for $45','Mejor precio · 3 por $45'):t('Bundle savings','Ahorro')}</span><b>−${money(savings)}</b></div>`:''}<div class="line subtotal"><strong>${discounted?t('Estimated subtotal','Subtotal estimado'):t('Subtotal','Subtotal')}</strong><strong>${money(amt)}</strong></div>${payControl()}`:'');
  document.querySelector('#recoverBag')?.addEventListener('submit',checkExistingOrder);
  const field=document.querySelector('#welcomeBuyer');
  if(field){
@@ -682,14 +654,14 @@ function updateBag(){
  $('#live').textContent=t(n+(n===1?' pair, ':' pairs, ')+money(amt),n+(n===1?' par, ':' pares, ')+money(amt))
 }
 function wish(){
- let arr=[...saved];openPanel(t('Favorites','Favoritos'),arr.length?`<div class="details">${arr.map(i=>lineItem(BY_ID[i],'',heart(BY_ID[i]))).join('')}</div>`:empty(t('Tap a heart to save a pair here.','Toca el corazón para guardar tus favoritos.')),'saved')
+ let arr=[...saved];openPanel(t('Favorites','Favoritos'),arr.length?`<div class="details">${arr.map(i=>lineItem(BY_ID[i],'',heart(BY_ID[i]))).join('')}</div>`:empty(t('Tap a heart to save a pair.','Toca el corazón para guardar un par.')),'saved')
 }
 function filter(){search()}
 function help(){
  openPanel(t('Help & Sizing','Ayuda y tallas'),`<div class="details faq">${questionsPanel('shop')}</div>`)
 }
 function apply(f){filters=f;history.replaceState({},'',location.pathname+location.search+(f.type?'#'+f.type:''));closePanel(false);main.innerHTML=shop()}
-const actions={join:welcome,prefs:()=>settings(),optout:()=>settings(true),allow:()=>setPrivacy('all'),minimal:()=>setPrivacy('essential'),dismiss:()=>{$('#invite')?.remove();persist('dismissed',Date.now())},motionMode:()=>{userStill=!userStill;document.documentElement.classList.toggle('still',userStill);choreograph();information('access')},copy:()=>social(false),share:()=>social(true),menu:collectionMenu,faq:help,saved:wish,filter,search,bag:updateBag,close:closeSmooth,lang:()=>{spanish=!spanish;persist('es',spanish);closePanel(false);render()},clear:()=>apply({type:'',color:'',size:''}),apply:()=>apply(Object.fromEntries(new FormData($('.refine'))))};
+const actions={join:welcome,prefs:()=>settings(),optout:()=>settings(true),allow:()=>setPrivacy('all'),minimal:()=>setPrivacy('essential'),dismiss:()=>{$('#invite')?.remove();persist('dismissed',Date.now())},motionMode:()=>{userStill=!userStill;document.documentElement.classList.toggle('still',userStill);information('access')},copy:()=>social(false),share:()=>social(true),menu:collectionMenu,faq:help,saved:wish,filter,search,bag:updateBag,close:closeSmooth,lang:()=>{spanish=!spanish;persist('es',spanish);closePanel(false);render()},clear:()=>apply({type:'',color:'',size:''}),apply:()=>apply(Object.fromEntries(new FormData($('.refine'))))};
 document.addEventListener('click',e=>{
  const link=e.target.closest('a[href^="/"]');
  if(link&&!link.dataset.item&&!link.dataset.go&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
@@ -723,7 +695,6 @@ document.addEventListener('click',e=>{
  if(d.go){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();if(d.go==='shop'){filters={type:'',color:'',size:''};if(page==='shop')main.innerHTML=shop()}go(d.go)}
  else if(d.collection)showCollection(d.collection);
  else if(d.info)information(d.info);
- else if('edit' in d)switchEdit(+d.edit);
  else if(d.act) actions[d.act]?.();
  else if('originalPhoto' in d)openZoom(b.querySelector('img'));
  else if('detailPhoto' in d){openZoom(b.querySelector('img'))}
@@ -731,6 +702,8 @@ document.addEventListener('click',e=>{
  else if(d.pick)changeTone(b,BY_ID[d.pick],'drawer');
  else if(d.shade)changeTone(b,BY_ID[d.shade],'card');
  else if('cat' in d){filters.type=d.cat;history.replaceState({},'',location.pathname+location.search+(d.cat?'#'+d.cat:''));main.innerHTML=shop()}
+ else if(d.step){const g=b.closest('.pairGallery'),rail=g.querySelector('.photoRail'),n=rail.children.length;choosePhoto(g,(viewIndex(rail)+n+Number(d.step))%n)}
+ else if(d.tab)showTab(b);
  else if('view' in d)choosePhoto(b.closest('.pairGallery'),Number(d.view));
  else if(d.love){
   if(saved.has(d.love))saved.delete(d.love);else saved.add(d.love);
@@ -764,7 +737,8 @@ document.addEventListener('click',e=>{
   const key=d.inc||d.dec||d.remove;const y=$('.dbody').scrollTop;
   if(d.inc&&count()>=50)return;
   if(d.remove||d.dec&&bag[key]===1)delete bag[key];else bag[key]+=d.inc?1:-1;
-  updateBag();$('.dbody').scrollTop=y
+  updateBag();$('.dbody').scrollTop=y;
+  (dialog.querySelector(`[data-${d.inc?'inc':'dec'}="${key}"]:enabled`)||$('#dtitle')).focus({preventScroll:true})
  }
 });
 dialog.addEventListener('cancel',e=>{e.preventDefault();closeSmooth()});
@@ -783,122 +757,34 @@ window.addEventListener('popstate',()=>{
 });
 // The menu is shared between phone and desktop. Links open the actual filtered collection.
 function collectionMenu(){
-
- openPanel(word,`<div class="menuLead"><button data-go="shop">${t('Shop All','Ver todo')}</button><button data-go="sets">${t('Bundles','Paquetes')}</button></div>
- <div class="miniShop">${CATALOG.map((p,i)=>`<button data-item="${p.id}" style="--i:${i}"><span class="miniImg">${photo(p,'96px')}</span><span>${tone(p)}</span></button>`).join('')}</div>
-
- <div class="menuSmall"><button data-act="saved">${t('Favorites','Favoritos')}</button><button data-act="faq">${t('Help & Sizing','Ayuda y tallas')}</button><button data-act="lang">${t('Español','English')}</button></div>`,'menuPanel')
+ const row=(attrs,text,tag='button')=>`<${tag} class="menuRow" ${attrs}>${text}</${tag}>`;
+ openPanel(t('Menu','Menú'),`<nav class="menuList">
+ ${row('data-hot data-bundle="b-trio"',t('The Trio · 3 for $45','El trío · 3 por $45'))}
+ ${row(`href="${localizedPath(shopPath)}"`,t('Shop All','Ver todo'),'a')}
+ <details open><summary class="menuRow">Bow Slouch</summary><div class="menuTones">${CATALOG.map(p=>`<a href="${localizedPath(pairPath(p))}"><span class="miniImg">${photo(p,'120px')}</span>${tone(p)}</a>`).join('')}</div></details>
+ ${row('data-go="past"',t('Sold Out Styles','Estilos agotados'))}
+ ${row('href="/grip-sock-guide"',t('Fit & Colors','Talla y colores'),'a')}
+ ${row('href="/about"',t('About','Acerca de')+' '+identity,'a')}
+ <details><summary class="menuRow">${t('Help','Ayuda')}</summary><div class="menuSub">${infoLink('shipping',t('Shipping & Returns','Envíos y devoluciones'))}${infoLink('size',t('Size Guide','Tallas'))}<button data-act="faq">${t('FAQs','Preguntas')}</button></div></details></nav>
+ <div class="menuSmall"><button data-act="join">${t('Get 15% Off','Obtén un 15%')}</button><button data-act="saved">${t('Favorites','Favoritos')}</button><button data-act="bag">${t('Shopping Bag','Bolsa')}</button><button data-act="lang">${t('Español','English')}</button></div>`,'menuPanel')
 }
 function showCollection(k){
  filters={type:k,color:'',size:''};
  if(page==='shop'){main.innerHTML=shop();history.replaceState({},'',location.pathname+location.search+'#'+k);closePanel(false);window.scrollTo(0,0);return}
  go('shop')
 }
+// The dim and the panel leave together, in CSS. The page is never left dimmed on its own.
 function closeSmooth(){
- const reduce=motion.matches;
- if(!dialog.open||reduce||!dialog.animate){closePanel();return}
- if(dialog.getAnimations().some(a=>a.id==='leave'))return;
- if(opened==='search'){
-  const active=dialog.getAnimations().find(a=>a.animationName==='findEnter');
-  if(active)active.cancel();
-  const exit=dialog.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-10px)'}],{duration:145,easing:'ease-out',id:'leave'});
-  exit.onfinish=()=>{if(opened==='search')closePanel()};return
- }
- const shift=opened==='welcome'?'translateY(24px)':opened==='menuPanel'?'translateX(-100%)':innerWidth<740?'translateY(100%)':'translateX(100%)';
- const anim=dialog.animate([{transform:'translate(0)',opacity:1},{transform:shift,opacity:opened==='welcome'?0:1}],{duration:265,easing:'cubic-bezier(.65,0,.28,1)',id:'leave'});
- const old=opened;anim.onfinish=()=>{if(old===opened)closePanel()}
+ if(!dialog.open||leaving)return;
+ if(motion.matches){closePanel();return}
+ const turn=leaving=performance.now();
+ const done=()=>{if(leaving===turn)closePanel()};
+ dialog.addEventListener('animationend',e=>{if(e.target===dialog)done()},{once:true});
+ setTimeout(done,360);
+ dialog.classList.add('leaving');
 }
 const deviceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const motion={get matches(){return userStill||deviceMotion.matches}};
-let inview,playback,filmLoad;
-const portrait=matchMedia('(max-width: 960px) and (orientation:portrait)');
-const desktopMovie='campaign/reel-desktop.mp4';
-function mountMovie(){
- const v=$('#film');if(!v)return;
- const path=portrait.matches?'campaign/reel-mobile.mp4':desktopMovie;
- const b=$('#filmToggle');v.pause();v.removeAttribute('src');v.classList.remove('running');b.hidden=true;
- v.resetCaption?.();
- if(motion.matches||navigator.connection?.saveData){v.load();return}
- v.defaultMuted=true;v.muted=true;v.preload='auto';v.src=path;v.load();
-}
-// Each edit is 126 frames apart. The last dissolve leads into the opening frame.
-function connectFilm(v,b){
- const stillPhoto=$('.hero picture img'), headline=$('.headline'), title=headline.querySelector('h2 span'), text=headline.querySelector('p'), link=headline.querySelector('[data-item]');
- const chapters=[
-  ['ballet-blush',t('Ballet Wrap','Ballet Cruzado'),t('Crossed straps in soft blush.','Tiras cruzadas en rosa palo.'),t('Shop Now','Comprar')],
-  ['ruffle-cherry',t('Cherry on Top','Toque Cereza'),t('The Double Ruffle in Cherry & Ivory.','Doble Volante en Cereza y Marfil.'),t('Shop Now','Comprar')],
- ];
- let current=-1,raf;
- function update(time,still=false){
-  const i=Math.floor((time+.375)/5.25)%2;
-  if(current!==i){
-   const [id,h,p,action]=chapters[i];
-   title.textContent=h;text.textContent=p;link.textContent=action;link.dataset.item=id;link.href=pairPath(BY_ID[id]);stillPhoto.alt=label(BY_ID[id]);current=i;
-  }
-  const distance=(time+3)%5.25-2.625;
-  const k=still?1:Math.min(1,Math.abs(distance)/.35);
-  const fade=k*k*(3-2*k);
-  if(fade<1||headline.style.opacity){
-   headline.style.opacity=fade===1?'':String(fade);
-   headline.style.transform=fade===1?'':'translateY('+Math.sign(distance)*8*(1-fade)+'px)';
-  }
- }
- v.resetCaption=()=>{cancelAnimationFrame(raf);update(0,true)};
- function frame(){
-  if(!v.isConnected){v.pause();return}if(v.paused)return;
-  update(v.currentTime);
-  raf=requestAnimationFrame(frame);
- }
- const play=()=>{
-  if(!v.isConnected||motion.matches||v.dataset.paused||!v.dataset.visible||document.hidden||!v.currentSrc||dialog.open)return;
-  v.muted=true;
-  v.play().catch(()=>{if(v.currentSrc&&v.isConnected&&!v.error&&v.paused){b.hidden=false;b.setAttribute('aria-label',t('Play film','Reproducir vídeo'))}});
- };
- playback=new IntersectionObserver(([entry])=>{
-  if(entry.isIntersecting){v.dataset.visible='yes';play()}else{delete v.dataset.visible;v.pause()}
- });
- playback.observe(v);
- v.onplaying=()=>{
-  v.classList.add('running');b.hidden=false;b.dataset.playing='yes';b.setAttribute('aria-label',t('Pause film','Pausar vídeo'));
-  cancelAnimationFrame(raf);frame();
- };
- v.onpause=()=>{cancelAnimationFrame(raf);update(v.currentTime,true);delete b.dataset.playing;b.setAttribute('aria-label',t('Play film','Reproducir vídeo'))};
- v.onseeked=()=>{if(v.paused)update(v.currentTime,true)};
- v.oncanplay=()=>{
-  if(v.dataset.paused){b.hidden=false;b.setAttribute('aria-label',t('Play film','Reproducir vídeo'));return}
-  play()
- };
- v.onerror=()=>{v.resetCaption();v.classList.remove('running');b.hidden=true};
- b.onclick=()=>{
-  if(v.paused){delete v.dataset.paused;play();return}
-  v.dataset.paused='yes';v.pause();
-  const d=(v.currentTime+3)%5.25-2.625;
-  if(Math.abs(d)<.37)v.currentTime=Math.min(v.duration-1/24,v.currentTime-d+(d<0?-.4:.4));
- };
- // A press begun just before a dissolve still opens the pair that was under the finger.
- link.onpointerdown=()=>{link.dataset.pressed=link.dataset.item};
- link.onpointercancel=()=>{delete link.dataset.pressed};
- link.onkeydown=()=>{delete link.dataset.pressed};
- // Reserve video bandwidth until the shopper approaches this section.
- filmLoad=new IntersectionObserver(([entry],watcher)=>{
-  if(!entry.isIntersecting||!v.isConnected)return;
-  watcher.disconnect();v.dataset.near='yes';mountMovie();
- },{rootMargin:'560px 0px'});
- filmLoad.observe(v);
-}
-portrait.addEventListener('change',()=>{if($('#film')?.dataset.near)mountMovie()});
-function choreograph(){
- inview?.disconnect();playback?.disconnect();filmLoad?.disconnect();
- if(!('IntersectionObserver' in window))return;
- const entries=$$('.heading,.grid .card,.giftTile,.giftIntro,.setEdit,.manifesto,.letter');
- if(!motion.matches){
-  inview=new IntersectionObserver(changes=>{for(const e of changes)if(e.isIntersecting){e.target.classList.add('shown');inview.unobserve(e.target)}},{threshold:.035,rootMargin:'60px 0px 85px 0px'});
-  entries.forEach((el,i)=>{el.classList.add('enter');el.style.setProperty('--delay',((el.matches('.card,.giftTile')?Array.from(el.parentNode.children).indexOf(el)%(innerWidth<=740?2:4):0)*64)+'ms');inview.observe(el)})
- }else entries.forEach(el=>el.classList.remove('enter'));
- const v=$('#film');
- if(v){v.resetCaption?.();v.pause();if(motion.matches)mountMovie();connectFilm(v,$('#filmToggle'))}
-}
-deviceMotion.addEventListener('change',choreograph);
 function openZoom(photo){if(!photo)return;
  const viewer=document.createElement('dialog');viewer.className='viewer';
  viewer.setAttribute('aria-label',photo.alt);
@@ -950,10 +836,10 @@ function startStore(){
  if(route==='shop')filters.type=categoryHash();
  if(salesOpen||spanish||identity!=='SOFFTE'||filters.type||!main.innerHTML)render();
  else{
-  header();footer();choreograph();
+  header();footer();
   $$('main [data-love]').forEach(btn=>btn.setAttribute('aria-pressed',saved.has(btn.dataset.love)));
  }
- if(route==='home'&&location.hash)go(location.hash.slice(1),false);
+ if((route==='home'&&location.hash)||location.hash==='#past')go(location.hash.slice(1),false);
  // Server-rendered images may have failed before this deferred script ran.
  $$('img[src^="fit/"]').forEach(recoverFitPhoto);
 }
@@ -991,7 +877,7 @@ else if(showEntryOffer()){
  setTimeout(()=>{
   if(showEntryOffer()&&!document.hidden&&scrollY<90&&document.activeElement===document.body)welcome();
   else if(!pref)cookieNotice();
- },950);
+ },3500);
 }
 else if(!dialog.open&&!pref)setTimeout(cookieNotice,1600);
 else scheduleOffer();

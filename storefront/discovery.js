@@ -4,9 +4,8 @@ function pairPath(p){return '/'+p.img.split('/').pop().split('.')[0]}
 function smallPhoto(p){return 'small'+pairPath(p)+'.webp'}
 function pairAnchor(p){return `<a href="${pairPath(p)}">${label(p)}</a>`}
 function crumbs(name,product=false){
- return `<nav class="trail" aria-label="${t('Breadcrumb','Ruta')}"><a href="/">SOFFTE</a>${product?`<a href="${shopPath}">${t('Pilates Grip Socks','Calcetines de Pilates')}</a>`:''}<span aria-current="page">${name}</span></nav>`
+ return `<nav class="trail" aria-label="${t('Breadcrumb','Ruta')}"><a href="/">${t('Home','Inicio')}</a>${product?`<a href="${shopPath}">${t('Pilates Grip Socks','Calcetines de Pilates')}</a>`:''}<span aria-current="page">${name}</span></nav>`
 }
-const pairing=Object.fromEntries(COLLECTION.map((p,i)=>[p.id,[CATALOG[(i+1)%3].id,'Also available in','Disponible también en']]));
 function answers(key){
  return [...(BY_ID[key]?.soldOut?[[t('Is this pair available?','¿Está disponible?'),t('This style is sold out. Explore Bow Slouch in Blush, Ivory and Mocha.','Agotado. Descubre Bow Slouch en Rosa Palo, Marfil y Moca.')]]:[]),[t('What size is Bow Slouch?','¿Qué talla es Bow Slouch?'),t('All three colors come in one size.','Los tres colores vienen en talla única.')],
  [t('How much is shipping?','¿Cuánto cuesta el envío?'),t('US standard shipping is $8, or free at $45 after discounts.','El envío estándar en EE. UU. cuesta $8 o es gratis desde $45 después de descuentos.')],
@@ -14,36 +13,37 @@ function answers(key){
  ...(salesOpen?[]:[[t('When can I order?','¿Cuándo puedo comprar?'),t('Checkout is closed. Join the list for launch updates.','El pago está cerrado. Suscríbete para recibir novedades.')]])]
 }
 function questionsPanel(key){
- const pair=BY_ID[key];
- return `<section class="answers${pair?' inlineAnswers':''}"><div><h2>${pair?t('About this pair','Sobre este par'):t('Before class','Antes de clase')}</h2>
- ${key==='guide'?'':`<a class="pairLink" href="/grip-sock-guide">${t('Fit & Colors','Talla y colores')}</a>`}</div>
- <div>${pair?sourcePhotos(pair):''}${answers(key).map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>`
+ return `<section class="answers"><h2>${t('Good to Know','Lo que debes saber')}</h2><div>${answers(key).map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>`
+}
+function pairTabs(p){
+ const tabs=[
+  ['details',t('Details','Detalles'),`<p>${t(p.desc,p.descEs)}</p>${sourcePhotos(p)}`],
+  ['fit',t('Fit','Talla'),`<p>${p.soldOut?t('This style is sold out.','Este estilo está agotado.'):t('One size, in all three colors.','Talla única en los tres colores.')}</p><a class="under" href="/grip-sock-guide">${t('Fit & Colors','Talla y colores')}</a>`],
+  ['ship',t('Shipping & Returns','Envíos y devoluciones'),`<p>${t('US standard shipping is $8, or free at $45 after discounts. Review shipping and return policies at checkout.','Envío estándar en EE. UU. por $8, o gratis desde $45 después de descuentos. Consulta las políticas al pagar.')}</p>`]
+ ];
+ return `<div class="tabs"><div role="tablist" aria-label="${t('About this pair','Sobre este par')}">${tabs.map(([k,name],i)=>`<button type="button" role="tab" data-tab="${k}" id="for-${k}" aria-controls="tab-${k}" aria-selected="${!i}" tabindex="${i?-1:0}">${name}</button>`).join('')}</div>${tabs.map(([k,,body],i)=>`<div role="tabpanel" id="tab-${k}" aria-labelledby="for-${k}" ${i?'hidden':''}>${body}</div>`).join('')}</div>`
 }
 function productPage(p){
- const [other,en,es]=pairing[p.id],friends=COLLECTION.filter(q=>q!==p&&family(q)===family(p));
- const similar=p.soldOut?CATALOG:[...new Set([BY_ID[other],...friends,...featured.map(id=>BY_ID[id])])].filter(q=>q!==p).slice(0,4);
- return `${crumbs(tone(p),true)}
- <article class="pairPage">
+ const friends=COLLECTION.filter(q=>family(q)===family(p));
+ return `<article class="pairPage">
  ${pairGallery(p)}
- <div class="pairDetails"><div class="pairTitle"><h1>${style(p)}<span class="sr"> ${t('Pilates Grip Socks in','Calcetines de Pilates en')} ${tone(p)}</span></h1>${heart(p)}</div>
- <div class="pairTone" aria-live="polite"><span>${tone(p)}</span><strong>${p.soldOut?t('Sold out','Agotado'):'$20 USD'}</strong></div>
- <p>${t(p.desc,p.descEs)}</p>
- ${friends.length?`<nav class="tones" aria-label="${t('Colors','Colores')}">${COLLECTION.filter(q=>family(q)===family(p)).map(q=>`<a href="${pairPath(q)}" data-tone="${q.id}" ${q===p?'aria-current="page"':''} aria-label="${tone(q)}" title="${tone(q)}"><span style="background:${swatchFill(q)}"></span></a>`).join('')}</nav>`:''}
- ${p.soldOut?`<div class="soldAction">${availableLink()}</div>`:`<button data-item="${p.id}" class="choosePair">${t('View pair','Ver par')}<span>${t('One size','Talla única')}</span></button>
- <div class="pairBuy" data-quick-buy="${p.id}">
-  <div class="inlineSizes">${t('One size','Talla única')}<button hidden style="display:none" data-inline-size="OS" aria-pressed="true"></button></div>
+ <div class="pairDetails"><div class="pairTitle"><span class="kicker">${t('Pilates Grip Socks','Calcetines de Pilates')}</span><h1>${style(p)}<span class="sr"> ${t('Pilates Grip Socks in','Calcetines de Pilates en')} ${tone(p)}</span></h1>${heart(p)}</div>
+ <div class="pairTone"><strong>${p.soldOut?t('Sold Out','Agotado'):'$20'}</strong></div>
+ <div class="toneName" aria-live="polite">${t('Color','Color')} <strong>${tone(p)}</strong></div>
+ <nav class="tones" aria-label="${t('Colors','Colores')}">${friends.map(q=>`<a href="${pairPath(q)}" data-tone="${q.id}" ${q===p?'aria-current="page"':''} aria-label="${tone(q)}" title="${tone(q)}"><span style="background:${swatchFill(q)}"></span></a>`).join('')}</nav>
+ ${p.soldOut?`<div class="soldAction">${availableLink()}</div>`:`<div class="pairBuy" data-quick-buy="${p.id}">
+  <div class="inlineSizes"><button type="button" data-inline-size="OS" aria-pressed="true">${t('One Size','Talla única')}</button><button type="button" class="under" data-info="size">${t('Size Guide','Tallas')}</button></div>
   <button data-inline-add="${p.id}" class="black">${t('Add to Bag','Añadir a la bolsa')}</button>
   <span role="status"></span>
  </div>
- <p class="sample">${salesOpen?t('One size.','Talla única.'):t('Collection preview. Checkout is closed.','Vista previa. Pagos desactivados.')}</p>`}
-
- ${questionsPanel(p.id)}
- <p class="compare">${p.soldOut?'':t(en,es)+' '+pairAnchor(BY_ID[other])+'.'}</p></div></article>
- <section class="section feedback" id="reviews" data-product="${p.id}"><div class="heading"><h2>${t('Customer reviews','Reseñas')}</h2><a class="under" href="/review?pair=${p.id}${spanish?'&lang=es':''}">${t('Write a review','Escribe una reseña')}</a></div><div class="reviewFeed" aria-live="polite"></div></section>
- <section class="section related"><div class="heading"><h2>${p.soldOut?'Bow Slouch':t('Wear in rotation','Para alternar')}</h2><a class="under" href="${shopPath}">${t('All pairs','Ver todos')}</a></div><div class="grid">${similar.map(q=>card(q)).join('')}</div></section>`
+ <button class="trioNote" data-bundle="b-trio"><span>${t('Any 3 for $45, shipped free in the US','3 por $45, con envío gratis en EE. UU.')}</span><span class="under">${t('Shop the Trio','Ver el trío')}</span></button>${salesOpen?'':`<p class="sample">${t('Collection preview. Checkout is closed.','Vista previa. Pagos desactivados.')}</p>`}`}
+ ${pairTabs(p)}</div></article>
+ <section class="shelf related"><h2>${p.soldOut?t('Available Now','Disponibles'):t('Complete the Set','Completa el set')}</h2><div class="row">${CATALOG.filter(q=>q!==p).map(card).join('')}${trioCard()}</div></section>
+ <section class="feedback" id="reviews" data-product="${p.id}"><div class="heading"><h2>${t('Reviews','Reseñas')}</h2><a class="under" href="/review?pair=${p.id}${spanish?'&lang=es':''}">${t('Write a Review','Escribe una reseña')}</a></div><div class="reviewFeed" aria-live="polite"></div></section>
+ ${crumbs(tone(p),true)}`
 }
-function guidePage(){return `<article class="essay ourStory"><h1>Bow Slouch</h1><p>${t('One size · $20 a pair · 3 for $45','Talla única · $20 el par · 3 por $45')}</p>${CATALOG.map(p=>`<h2>${pairAnchor(p)}</h2><p>${t(p.desc,p.descEs)}</p>`).join('')}</article>${questionsPanel('guide')}`}
-function aboutPage(){return `<article class="essay ourStory"><h1>SOFFTE</h1><p>${t('Pilates grip socks with a gathered cuff and little bows underfoot.','Calcetines de Pilates con puño fruncido y moños en la planta.')}</p><a href="${shopPath}">${photo(CATALOG[0])}</a><h2>Bow Slouch</h2><p>${CATALOG.map(pairAnchor).join(' · ')}</p></article>`}
+function guidePage(){return `<section class="listing"><div class="intro"><h1>${t('Fit & Colors','Talla y colores')}</h1><p>${t('One size. $20 a pair, or any three for $45.','Talla única. $20 el par o tres por $45.')}</p></div><div class="toneGuide">${CATALOG.map(p=>`<article><a href="${pairPath(p)}">${photo(p,'(max-width:760px) 100vw, 33vw')}</a><h2>${tone(p)}</h2><p>${t(p.desc,p.descEs)}</p><a class="under" href="${pairPath(p)}">${t('Shop','Comprar')} ${tone(p)}</a></article>`).join('')}</div></section>${questionsPanel('guide')}`}
+function aboutPage(){const p=CATALOG[1];return `${story({level:1,cls:'lead',title:t('About','Acerca de')+' '+identity,line:t('Pilates grip socks with a gathered cuff and little bows underfoot.','Calcetines de Pilates con puño fruncido y moños en la planta.'),media:`<picture>${wideImage(p,p.fit,'100vw',true)}</picture>`,cta:shopNow()})}<section class="tiles three">${CATALOG.map(tile).join('')}</section>`}
 function pageContent(key,firstLook){
  if(key==='home')return home(firstLook);
  if(key==='shop')return shop();

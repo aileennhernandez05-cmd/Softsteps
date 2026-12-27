@@ -78,9 +78,9 @@ async function checkStock(){
 }
 function payControl(){
  const welcome=salesOpen&&bagDeal(count()).discounted;
- const identity=salesOpen&&count()>0&&count()<3&&!payControl.skip?`<div style="margin:10px 0"><label for="welcomeBuyer" style="font-size:13px">${welcome?t('Confirm your first order with your signup email','Confirma tu primer pedido con tu correo de registro'):t('Signup email for 15% off your first order (optional)','Correo de registro para el 15% en tu primer pedido (opcional)')}</label><input id="welcomeBuyer" type="email" maxlength="254" autocomplete="email" placeholder="${t('Email address','Correo electrónico')}" style="display:block;box-sizing:border-box;width:100%;border:1px solid #b5aaa5;background:white;color:#292724;border-radius:12px;margin:6px 0;padding:11px;font-size:16px"><button type="button" class="under" id="skipWelcome" ${welcome?"":'hidden style="display:none"'}>${t('Continue without 15% off','Continuar sin el 15%')}</button></div>`:'';
+ const identity=salesOpen&&count()>0&&count()<3&&!payControl.skip?`<details class="welcomeOffer" ${welcome?'open':''}><summary>${welcome?t('15% off your first order','15% en tu primer pedido'):t('Have a 15% welcome offer?','¿Tienes el 15% de bienvenida?')}</summary><label for="welcomeBuyer">${t('Confirm with your signup email','Confirma con tu correo de registro')}</label><input id="welcomeBuyer" type="email" maxlength="254" autocomplete="email" placeholder="${t('Email address','Correo electrónico')}"><button type="button" class="under" id="skipWelcome" ${welcome?"":'hidden style="display:none"'}>${t('Continue without 15% off','Continuar sin el 15%')}</button></details>`:'';
 
- return salesOpen?`${identity}<button class="black" data-checkout>${t('Checkout','Pagar')}</button><small id="checkoutNote" role="status">${t('Shipping and taxes at checkout.','Envío e impuestos al pagar.')}</small><small>${t('Change quantities here for the best price.','Ajusta las cantidades aquí para obtener el mejor precio.')}</small>`:
+ return salesOpen?`${identity}<button class="black" data-checkout>${t('Checkout','Pagar')}</button><small id="checkoutNote" role="status">${t('Shipping and taxes at checkout.','Envío e impuestos al pagar.')}</small>`:
  `<button class="black" data-go="shop">${t('Continue Shopping','Seguir comprando')}</button><small>${t('Preview only. Checkout is disabled.','Vista previa. El pago está desactivado.')}</small>`;
 }
 async function beginCheckout(btn){
@@ -91,7 +91,7 @@ async function beginCheckout(btn){
   btn.disabled=false;delete btn.dataset.busy;
  }
  const field=$('#welcomeBuyer');
- if(field){field.required=!!welcomeApplied;if(!field.reportValidity())return;signupEmail=field.value.trim();field.disabled=true}
+ if(field){if(welcomeApplied||field.value)field.closest('details').open=true;field.required=!!welcomeApplied;if(!field.reportValidity())return;signupEmail=field.value.trim();field.disabled=true}
  const snapshot=JSON.stringify(bag);
  const data=JSON.stringify({...(field?{email:signupEmail}:{}),items:Object.entries(bag).map(([key,qty])=>({key,qty})),welcome:!!welcomeApplied});
  const status=$('#checkoutNote');btn.disabled=true;btn.dataset.busy='1';

@@ -177,3 +177,5 @@ pre{background:var(--paper);padding:16px;overflow:auto}
 #people details summary{font-weight:400;font-size:.86rem;color:#665e58}
 #entries{margin-top:20px}
 @media(max-width:640px){.admin nav{gap:18px}.admin nav button{font-size:.88rem}.audienceStats>div{padding:16px}.campaignShelf{grid-template-columns:1fr 1fr;gap:20px 12px}.campaignShelf small{font-size:.8rem}.contact{display:grid}.contact>div{min-width:0}}
+/* Customer pages share the storefront's square corners. The admin keeps its own. */
+.customer :is(input:not([type=checkbox],[type=radio]),textarea,select,.primary,details){border-radius:2px}
