@@ -80,7 +80,7 @@ function payControl(){
  const welcome=salesOpen&&bagDeal(count()).discounted;
  const identity=salesOpen&&count()>0&&count()<3&&!payControl.skip?`<details class="welcomeOffer" ${welcome?'open':''}><summary>${welcome?t('15% off your first order','15% en tu primer pedido'):t('Have a 15% welcome offer?','¿Tienes el 15% de bienvenida?')}</summary><label for="welcomeBuyer">${t('Confirm with your signup email','Confirma con tu correo de registro')}</label><input id="welcomeBuyer" type="email" maxlength="254" autocomplete="email" placeholder="${t('Email address','Correo electrónico')}"><button type="button" class="under" id="skipWelcome" ${welcome?"":'hidden style="display:none"'}>${t('Continue without 15% off','Continuar sin el 15%')}</button></details>`:'';
 
- return salesOpen?`${identity}<button class="black" data-checkout>${t('Checkout','Pagar')}</button><small id="checkoutNote" role="status">${t('Shipping and taxes at checkout.','Envío e impuestos al pagar.')}</small>`:
+ return salesOpen?`${identity}<button class="black" data-checkout>${t('Checkout','Pagar')}</button><small id="checkoutNote" role="status">${t('Shipping and taxes at checkout.','Envío e impuestos al pagar.')}</small><small class="qtyHint">${t('Change quantities here for the best price.','Ajusta las cantidades aquí para obtener el mejor precio.')}</small>`:
  `<button class="black" data-go="shop">${t('Continue Shopping','Seguir comprando')}</button><small>${t('Preview only. Checkout is disabled.','Vista previa. El pago está desactivado.')}</small>`;
 }
 async function beginCheckout(btn){

@@ -134,7 +134,7 @@ function scrollState(){
 }
 let page=route,filters={type:'',color:'',size:''},selected='',opened='',lastFocus;
 
-function infoLink(k,title){if(k==='privacy'||k==='terms')return `<a href="/${k}">${title}</a>`;return `<button data-info="${k}">${title}</button>`}
+function infoLink(k,title){if(k==='privacy'||k==='terms')return `<a href="/${k}">${title}</a>`;if(k==='shipping')return `<a href="${localizedPath('/shipping')}">${title}</a>`;return `<button data-info="${k}">${title}</button>`}
 function newsletter(compact=false){
  return `<form class="signup" data-signup="${compact?'welcome':'footer'}" action="/join" method="post">
  <label class="sr" for="${compact?'welcomeEmail':'footerEmail'}">${t('Email address','Correo electrónico')}</label>
@@ -162,7 +162,7 @@ function adaptFooter(){$$('.footGroup').forEach(d=>d.open=largeFooter.matches)}
 largeFooter.addEventListener('change',adaptFooter);
 function information(key){
  const entries={
- shipping:[t('Shipping & Returns','Envíos y devoluciones'),t('US standard shipping is $8 below $45 and free at $45 or more after discounts. Review shipping and return policies at checkout.','Envío estándar en EE. UU. por $8 o gratis desde $45 después de descuentos. Consulta las políticas al pagar.')],
+ shipping:[t('Shipping & Returns','Envíos y devoluciones'),t('US standard shipping is $8 below $45 and free at $45 or more after discounts. Review shipping and return policies at checkout.','Envío estándar en EE. UU. por $8 o gratis desde $45 después de descuentos. Consulta las políticas al pagar.')+` <a class="under" href="${localizedPath('/shipping')}">${t('Shipping details','Detalles de envío')}</a> · <a class="under" href="${localizedPath('/returns')}">${t('Returns','Devoluciones')}</a>`],
  size:[t('Size Guide','Guía de tallas'),t('Bow Slouch comes in one size in all three colors.','Bow Slouch viene en talla única en los tres colores.')],
  about:['SOFFTE',t('Bow Slouch in Blush, Ivory and Mocha.','Bow Slouch en Rosa, Marfil y Moca.')],
  access:[t('Accessibility','Accesibilidad'),t('Use Tab to move between controls, Enter to choose an item and Escape to close a panel. Tap a product image to enlarge it. The store follows your reduced motion setting. You can also pause animation here.','Usa Tab para moverte, Enter para elegir y Escape para cerrar. Toca una foto para ampliarla. Respetamos la preferencia de movimiento reducido.')],
@@ -172,7 +172,7 @@ function information(key){
  };
  const [title,body]=entries[key];
  let extra='';
- if(key==='map')extra=`<nav class="links"><a href="/">SOFFTE</a><a href="${shopPath}">Bow Slouch</a><button data-go="sets">${bundleName()}</button>${infoLink('size',entries.size[0])}${infoLink('privacy',entries.privacy[0])}${infoLink('terms',entries.terms[0])}</nav>`;
+ if(key==='map')extra=`<nav class="links"><a href="/">SOFFTE</a><a href="${shopPath}">Bow Slouch</a><button data-go="sets">${bundleName()}</button>${infoLink('size',entries.size[0])}<a href="${localizedPath('/shipping')}">${t('Shipping','Envíos')}</a><a href="${localizedPath('/returns')}">${t('Returns','Devoluciones')}</a>${infoLink('privacy',entries.privacy[0])}${infoLink('terms',entries.terms[0])}</nav>`;
  if(key==='privacy')extra=`<button class="under" data-act="prefs">${t('Cookie Settings','Cookies')}</button>`;
  if(key==='access')extra=`<button class="under" data-act="motionMode">${userStill?t('Use system setting','Usar ajuste del dispositivo'):t('Reduce motion','Reducir movimiento')}</button>`;
  openPanel(title,`<div class="details reading"><p>${body}</p>${extra}</div>`,'helpPanel');

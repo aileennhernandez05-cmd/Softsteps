@@ -331,7 +331,7 @@ dialog.leaving::backdrop{animation:dimOut .3s ease-out both}
 .setPanel #sizeMsg{display:block;color:var(--wine);padding-top:12px}
 .shipping{padding:4px 20px 14px;text-align:center;font-size:12px}
 .shipping>div:first-child{display:flex;justify-content:center;gap:6px}
-.shipping small{display:none}
+.shipping small{display:block;margin-top:6px;color:var(--soft)}
 .shipTrack{height:3px;background:var(--line);margin-top:10px;overflow:hidden}
 .shipTrack i{display:block;height:100%;background:var(--ink);transform-origin:left}
 .thirdPair{margin:0 20px 20px;padding:16px;background:var(--stone)}

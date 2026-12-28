@@ -19,7 +19,7 @@ function pairTabs(p){
  const tabs=[
   ['details',t('Details','Detalles'),`<p>${t(p.desc,p.descEs)}</p>${sourcePhotos(p)}`],
   ['fit',t('Fit','Talla'),`<p>${p.soldOut?t('This style is sold out.','Este estilo está agotado.'):t('One size, in all three colors.','Talla única en los tres colores.')}</p><a class="under" href="/grip-sock-guide">${t('Fit & Colors','Talla y colores')}</a>`],
-  ['ship',t('Shipping & Returns','Envíos y devoluciones'),`<p>${t('US standard shipping is $8, or free at $45 after discounts. Review shipping and return policies at checkout.','Envío estándar en EE. UU. por $8, o gratis desde $45 después de descuentos. Consulta las políticas al pagar.')}</p>`]
+  ['ship',t('Shipping & Returns','Envíos y devoluciones'),`<p>${t('US standard shipping is $8, or free at $45 after discounts. Review shipping and return policies at checkout.','Envío estándar en EE. UU. por $8, o gratis desde $45 después de descuentos. Consulta las políticas al pagar.')}</p><a class="under" href="${localizedPath('/shipping')}">${t('Shipping details','Detalles de envío')}</a> · <a class="under" href="${localizedPath('/returns')}">${t('Returns','Devoluciones')}</a>`]
  ];
  return `<div class="tabs"><div role="tablist" aria-label="${t('About this pair','Sobre este par')}">${tabs.map(([k,name],i)=>`<button type="button" role="tab" data-tab="${k}" id="for-${k}" aria-controls="tab-${k}" aria-selected="${!i}" tabindex="${i?-1:0}">${name}</button>`).join('')}</div>${tabs.map(([k,,body],i)=>`<div role="tabpanel" id="tab-${k}" aria-labelledby="for-${k}" ${i?'hidden':''}>${body}</div>`).join('')}</div>`
 }
@@ -50,6 +50,7 @@ function pageContent(key,firstLook){
  if(key==='guide')return guidePage();
  if(key==='about')return aboutPage();
  if(key==='terms'||key==='privacy')return policyPage(key);
+ if(key==='shipping'||key==='returns')return shippingPage(key);
  return productPage(BY_ID[key]);
 }
 function policyPage(kind){
@@ -69,4 +70,19 @@ function policyPage(kind){
  [t('Pricing','Precios'),t('One pair is $20. Any three pairs are $45. Offers do not stack.','Un par cuesta $20. Tres pares cuestan $45. Las ofertas no se acumulan.')],
  [t('Product details','Detalles del producto'),t('Some images are created with AI. Colors, embroidery and grip patterns may vary. Final measurements are pending.','Algunas imágenes se crearon con IA. Los colores, bordados y agarres pueden variar. Las medidas finales están pendientes.')]];
  return `${crumbs(heading)}<article class="essay ourStory"><h1>${heading}</h1>${rows.map(([h,p])=>`<h2>${h}</h2><p>${p}</p>`).join('')}<p><a class="pairLink" href="/unsubscribe">${t('Unsubscribe from email or texts','Cancelar correos o mensajes')}</a> · <a class="pairLink" href="${privacy?'/terms':'/privacy'}">${privacy?t('Terms','Términos'):t('Privacy','Privacidad')}</a></p>${privacy?`<button class="pairLink" data-act="prefs">${t('Cookie settings','Preferencias de cookies')}</button>`:`<a class="pairLink" href="/grip-sock-guide">${t('Grip sock guide','Guía de calcetines')}</a>`}</article>`
+}
+
+// Shipping and returns pages. Only facts already published on the storefront are used.
+// Return terms are not published anywhere yet, so this keeps the existing checkout wording.
+function shippingPage(kind){
+ const ship=kind==='shipping',heading=ship?t('Shipping','Envíos'):t('Returns','Devoluciones');
+ const rows=ship?[
+  [t('US standard shipping','Envío estándar en EE. UU.'),t('US standard shipping is $8 below $45 and free at $45 or more after discounts.','El envío estándar en EE. UU. cuesta $8 por debajo de $45 y es gratis desde $45 después de descuentos.')],
+  [t('Any 3 for $45','3 por $45'),t('Any three Bow Slouch pairs are $45, and standard shipping in the US is free. Mix your colors.','Tres pares Bow Slouch cuestan $45 y el envío estándar en EE. UU. es gratis. Combina tus colores.')],
+  [t('Taxes','Impuestos'),t('Shopify confirms the order total, shipping, taxes and policies before payment.','Shopify confirma el total, envío, impuestos y políticas antes de pagar.')]
+ ]:[
+  [t('Return policy','Política de devoluciones'),t('Review shipping and return policies at checkout.','Consulta las políticas de envío y devolución al pagar.')]
+ ];
+ const other=ship?`<a class="pairLink" href="${localizedPath('/returns')}">${t('Returns','Devoluciones')}</a>`:`<a class="pairLink" href="${localizedPath('/shipping')}">${t('Shipping','Envíos')}</a>`;
+ return `${crumbs(heading)}<article class="essay ourStory"><h1>${heading}</h1>${rows.map(([h,p])=>`<h2>${h}</h2><p>${p}</p>`).join('')}<p>${other} · <a class="pairLink" href="/terms">${t('Terms','Términos')}</a></p><a class="black" style="max-width:320px;margin-top:20px" href="${localizedPath(shopPath)}">${t('Shop Bow Slouch','Ver Bow Slouch')}</a></article>`
 }
