@@ -72,17 +72,19 @@ function policyPage(kind){
  return `${crumbs(heading)}<article class="essay ourStory"><h1>${heading}</h1>${rows.map(([h,p])=>`<h2>${h}</h2><p>${p}</p>`).join('')}<p><a class="pairLink" href="/unsubscribe">${t('Unsubscribe from email or texts','Cancelar correos o mensajes')}</a> · <a class="pairLink" href="${privacy?'/terms':'/privacy'}">${privacy?t('Terms','Términos'):t('Privacy','Privacidad')}</a></p>${privacy?`<button class="pairLink" data-act="prefs">${t('Cookie settings','Preferencias de cookies')}</button>`:`<a class="pairLink" href="/grip-sock-guide">${t('Grip sock guide','Guía de calcetines')}</a>`}</article>`
 }
 
-// Shipping and returns pages. Only facts already published on the storefront are used.
+// Shipping and returns pages share one Shipping & Returns layout. Only facts already published on the storefront are used.
 // Return terms are not published anywhere yet, so this keeps the existing checkout wording.
 function shippingPage(kind){
  const ship=kind==='shipping',heading=ship?t('Shipping','Envíos'):t('Returns','Devoluciones');
- const rows=ship?[
+ const rows=[
   [t('US standard shipping','Envío estándar en EE. UU.'),t('US standard shipping is $8 below $45 and free at $45 or more after discounts.','El envío estándar en EE. UU. cuesta $8 por debajo de $45 y es gratis desde $45 después de descuentos.')],
   [t('Any 3 for $45','3 por $45'),t('Any three Bow Slouch pairs are $45, and standard shipping in the US is free. Mix your colors.','Tres pares Bow Slouch cuestan $45 y el envío estándar en EE. UU. es gratis. Combina tus colores.')],
   [t('Taxes','Impuestos'),t('Shopify confirms the order total, shipping, taxes and policies before payment.','Shopify confirma el total, envío, impuestos y políticas antes de pagar.')]
- ]:[
-  [t('Return policy','Política de devoluciones'),t('Review shipping and return policies at checkout.','Consulta las políticas de envío y devolución al pagar.')]
  ];
- const other=ship?`<a class="pairLink" href="${localizedPath('/returns')}">${t('Returns','Devoluciones')}</a>`:`<a class="pairLink" href="${localizedPath('/shipping')}">${t('Shipping','Envíos')}</a>`;
- return `${crumbs(heading)}<article class="essay ourStory"><h1>${heading}</h1>${rows.map(([h,p])=>`<h2>${h}</h2><p>${p}</p>`).join('')}<p>${other} · <a class="pairLink" href="/terms">${t('Terms','Términos')}</a></p><a class="black" style="max-width:320px;margin-top:20px" href="${localizedPath(shopPath)}">${t('Shop Bow Slouch','Ver Bow Slouch')}</a></article>`
+ const jump=(id,label,on)=>`<a href="#${id}"${on?' aria-current="true"':''}>${label}</a>`;
+ return `${crumbs(heading)}<article class="essay ourStory policySheet"><h1>${t('Shipping &amp; Returns','Envíos y devoluciones')}</h1>
+ <nav class="policyJump" aria-label="${t('On this page','En esta página')}">${jump('shipping',t('Shipping','Envíos'),ship)}${jump('returns',t('Returns','Devoluciones'),!ship)}</nav>
+ <section class="policyBlock" id="shipping" aria-labelledby="shipping-title"><h2 id="shipping-title">${t('Shipping','Envíos')}</h2><dl class="policyRows">${rows.map(([h,p])=>`<div class="policyRow"><dt>${h}</dt><dd>${p}</dd></div>`).join('')}</dl></section>
+ <section class="policyBlock" id="returns" aria-labelledby="returns-title"><h2 id="returns-title">${t('Returns','Devoluciones')}</h2><dl class="policyRows"><div class="policyRow"><dt>${t('Return policy','Política de devoluciones')}</dt><dd>${t('Review shipping and return policies at checkout.','Consulta las políticas de envío y devolución al pagar.')}</dd></div></dl></section>
+ <div class="policyEnd"><a class="black" href="${localizedPath(shopPath)}">${t('Shop Bow Slouch','Ver Bow Slouch')}</a><a class="pairLink" href="/terms">${t('Terms','Términos')}</a></div></article>`
 }
